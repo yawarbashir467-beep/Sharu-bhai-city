@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Sheru Bhai: City Strike</title>
+<style>
+:root{--cyan:#61f5e8;--gold:#ffc45a;--panel:#071521ed}
+*{box-sizing:border-box}body{margin:0;background:#07111a;color:#fff;font-family:system-ui,Arial;overflow:hidden}
+canvas{display:block;width:100vw;height:100vh;touch-action:none;background:#17232b}
+button{border:1px solid #8bece4;background:linear-gradient(135deg,#163f4a,#0c202c);color:white;padding:11px 15px;border-radius:11px;font-weight:850;letter-spacing:.3px}
+button:active{transform:scale(.97)}button.primary{background:linear-gradient(135deg,#ffd36a,#f0782e);border:0;color:#17202a}
+#lobby{position:fixed;inset:0;z-index:5;background:linear-gradient(110deg,#06121deF,#0b2935dd),radial-gradient(circle at 70% 30%,#236477,#08111b);display:flex;align-items:center;justify-content:center;padding:16px}
+.shell{width:min(980px,100%);max-height:96vh;overflow:auto;border:1px solid #4cabb0;border-radius:20px;background:#06131beF;box-shadow:0 20px 70px #000a}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid #27505a}
+.brand{font-weight:1000;font-size:clamp(20px,4vw,34px);color:#fff;text-shadow:0 0 16px #58e5e0}.brand span{color:var(--gold)}
+.content{display:grid;grid-template-columns:1.1fr .9fr;gap:14px;padding:15px}
+.hero{min-height:320px;border-radius:16px;position:relative;overflow:hidden;background:linear-gradient(0deg,#07131deF,transparent 65%),url('') ,radial-gradient(circle at 70% 30%,#628b88,#243e47 42%,#111f2b 75%);display:flex;align-items:end;padding:20px}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 40%,#c5faff16),repeating-linear-gradient(90deg,transparent 0 44px,#ffffff0b 45px 47px);clip-path:polygon(0 40%,15% 20%,30% 42%,45% 8%,62% 34%,78% 12%,100% 38%,100% 100%,0 100%)}
+.lion{position:absolute;right:7%;top:12%;font-size:clamp(110px,22vw,190px);filter:drop-shadow(0 8px 14px #0009)}
+.heroText{position:relative;z-index:1}.heroText h1{font-size:clamp(24px,4vw,40px);margin:0}.heroText p{margin:5px 0;color:#c5dce0}
+.menu{display:grid;gap:10px;align-content:start}.card{background:#0c202b;border:1px solid #28515a;border-radius:14px;padding:13px}.card h3{margin:0 0 9px;color:var(--gold);font-size:15px}.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}.modes button{text-align:left;min-height:65px}.modes small{display:block;color:#a7c4cb;font-weight:500;margin-top:4px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.muted{color:#9bb8c0;font-size:12px;line-height:1.45}
+#hud{display:none;position:fixed;top:10px;left:10px;right:10px;z-index:2;justify-content:space-between;gap:8px;pointer-events:none;font-weight:850;text-shadow:0 2px 5px #000}
+.pill{background:#06131ddd;border:1px solid #5ce8df;border-radius:10px;padding:8px 10px;font-size:13px}
+#bottom{display:none;position:fixed;bottom:12px;left:12px;right:12px;z-index:3;justify-content:space-between;align-items:end;pointer-events:none}
+.pad{width:124px;height:124px;border-radius:50%;background:#d9ffff22;border:2px solid #d9ffff77;position:relative;pointer-events:auto;touch-action:none}
+.knob{position:absolute;width:44px;height:44px;border-radius:50%;background:#c9ffffa8;left:38px;top:38px}
+.controls{display:grid;grid-template-columns:repeat(2,66px);gap:7px;pointer-events:auto}
+.controls button{height:52px;padding:5px;font-size:11px;background:#071a25dd}
+#notice{position:fixed;top:58px;left:50%;transform:translateX(-50%);z-index:4;font-weight:900;text-shadow:0 2px 6px #000;white-space:nowrap}
+#end{display:none;position:fixed;inset:0;z-index:8;background:#020bcee0;align-items:center;justify-content:center;text-align:center;padding:20px}
+#end .card{max-width:380px;width:100%;padding:25px}
+@media(max-width:700px){.content{grid-template-columns:1fr}.hero{min-height:230px}.lion{top:4%;right:5%;font-size:120px}.shell{max-height:98vh}}
+</style></head>
+<body>
+<canvas id="world"></canvas>
+<div id="lobby"><div class="shell">
+ <div class="top"><div class="brand">🦁 SHERU BHAI <span>CITY STRIKE</span></div><div class="pill">COINS: <b id="coins">1200</b></div></div>
+ <div class="content">
+  <div class="hero"><div class="lion">🦁</div><div class="heroText"><h1>DROP INTO THE CITY</h1><p>Survive • Loot • Fight • Become Champion</p><div class="muted">Original fan-made browser prototype</div></div></div>
+  <div class="menu">
+   <div class="card"><h3>SELECT GAME MODE</h3><div class="modes">
+    <button onclick="startGame('BR RANKED')">BR RANKED<small>50 fighters • Last survivor</small></button>
+    <button onclick="startGame('CLASH SQUAD')">CLASH SQUAD<small>4 vs 4 • Round battle</small></button>
+   </div></div>
+   <div class="card"><h3>LOCATIONS</h3><div class="actions"><button onclick="setMap('PEAK DISTRICT')">PEAK DISTRICT</button><button onclick="setMap('OLD FACTORY')">OLD FACTORY</button><button onclick="setMap('NEON CITY')">NEON CITY</button></div><p class="muted" id="mapname">Selected: PEAK DISTRICT. Original locations inspired by battle-royale map design.</p></div>
+   <div class="card"><h3>ARMORY & REWARDS</h3><div class="actions"><button onclick="showShop()">BUNDLE STORE</button><button onclick="showRoyale()">LUCKY SPIN</button></div><p class="muted">Bundles are cosmetic only. Earn coins by playing; no real-money purchases or paid random rewards.</p></div>
+   <div class="card"><h3>CONTROLS</h3><p class="muted">Mobile: joystick + FIRE / SWITCH / LOOT. PC: WASD or arrows to move, mouse click to fire, E to loot, Q to switch weapon.</p><button class="primary" onclick="startGame('BR RANKED')">▶ PLAY NOW</button></div>
+  </div>
+ </div>
+</div></div>
+<div id="hud"><div class="pill">🦁 SHERU • <span id="health">100</span> HP</div><div class="pill"><span id="mode">BR RANKED</span> • LEFT <span id="left">50</span></div><div class="pill">GUN: <span id="gun">AR</span> • AMMO <span id="ammo">30</span></div></div>
+<div id="notice"></div>
+<div id="bottom"><div class="pad" id="pad"><div class="knob" id="knob"></div></div><div class="controls"><button id="fire">FIRE</button><button id="switch">SWITCH</button><button id="loot">LOOT</button><button id="heal">MEDKIT</button></div></div>
+<div id="end"><div class="card"><h1 id="endtitle">MATCH OVER</h1><p id="endtext"></p><button class="primary" onclick="backLobby()">BACK TO LOBBY</button> <button onclick="startGame(currentMode)">PLAY AGAIN</button></div></div>
+<script>
+const cv=document.getElementById('world'),g=cv.getContext('2d');let w,h,raf,active=false,mode='BR RANKED',map='PEAK DISTRICT',coins=1200,player,bots=[],loot=[],bullets=[],zone,keys={},joy={x:0,y:0},weapon=0,ammo=30,hp=100,tick=0,round=1,teamScore=0;
+const guns=[{name:'AR',damage:1,rate:12,ammo:30,range:330},{name:'SMG',damage:1,rate:6,ammo:42,range:220},{name:'SHOTGUN',damage:2,rate:28,ammo:8,range:125},{name:'SNIPER',damage:3,rate:38,ammo:5,range:520}];
+function resize(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;g.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);w=innerWidth;h=innerHeight}addEventListener('resize',resize);resize();
+function setMap(m){map=m;document.getElementById('mapname').textContent='Selected: '+m+'. Original arena layout.'}
+function ui(){document.getElementById('coins').textContent=coins;document.getElementById('health').textContent=Math.max(0,hp);document.getElementById('left').textContent=mode==='BR RANKED'?bots.length+1:Math.max(0,bots.length);document.getElementById('gun').textContent=guns[weapon].name;document.getElementById('ammo').textContent=ammo;document.getElementById('mode').textContent=mode}
+function startGame(m){mode=m;document.getElementById('lobby').style.display='none';document.getElementById('end').style.display='none';document.getElementById('hud').style.display='flex';document.getElementById('bottom').style.display='flex';document.getElementById('notice').textContent='LOADING '+map+'...';setTimeout(()=>document.getElementById('notice').textContent='GOOD LUCK, SHERU BHAI!',900);
+player={x:w/2,y:h/2,r:15};hp=100;weapon=0;ammo=30;tick=0;bullets=[];loot=[];bots=[];
+let n=m==='BR RANKED'?49:8;for(let i=0;i<n;i++){let a=Math.random()*Math.PI*2,d=100+Math.random()*Math.min(w,h)*.5;bots.push({x:Math.max(20,Math.min(w-20,w/2+Math.cos(a)*d)),y:Math.max(20,Math.min(h-20,h/2+Math.sin(a)*d)),hp:m==='BR RANKED'?2:3,team:m==='CLASH SQUAD'?(i%2):1,cd:30+Math.random()*90,spd:.45+Math.random()*.45})}
+for(let i=0;i<24;i++)loot.push({x:Math.random()*w,y:Math.random()*h,type:i%4===0?'MEDKIT':'AMMO'});zone=Math.min(w,h)*.47;active=true;ui();cancelAnimationFrame(raf);loop()}
+function backLobby(){active=false;document.getElementById('end').style.display='none';document.getElementById('hud').style.display='none';document.getElementById('bottom').style.display='none';document.getElementById('lobby').style.display='flex';ui()}
+function showShop(){alert('BUNDLE STORE\\n\\nWhite Mane Bundle — 500 coins\\nNeon Guardian Bundle — 700 coins\\n\\nCosmetic preview only in this prototype. No real-money checkout.')}
+function showRoyale(){alert('LUCKY REWARDS\\n\\nDaily free reward: 100 coins.\\nThis demo uses no paid spins or real-money loot boxes.')}
+function fire(){if(!active||ammo<=0)return;let nearest=bots.reduce((a,b)=>!a||Math.hypot(b.x-player.x,b.y-player.y)<Math.hypot(a.x-player.x,a.y-player.y)?b:a,null);if(!nearest)return;let ang=Math.atan2(nearest.y-player.y,nearest.x-player.x);let gg=guns[weapon];bullets.push({x:player.x,y:player.y,vx:Math.cos(ang)*8,vy:Math.sin(ang)*8,life:gg.range/8,damage:gg.damage});ammo--;ui()}
+function switchGun(){weapon=(weapon+1)%guns.length;ammo=guns[weapon].ammo;ui()}
+function draw(){g.fillStyle='#172b31';g.fillRect(0,0,w,h); // city blocks
+for(let y=0;y<h;y+=116)for(let x=0;x<w;x+=142){let xx=x+((Math.floor(y/116)%2)*24);g.fillStyle='#293d43';g.fillRect(xx+7,y+8,105,77);g.fillStyle='#3e5559';g.fillRect(xx+14,y+15,90,63);g.fillStyle='#14242b';for(let k=0;k<3;k++)g.fillRect(xx+23+k*26,y+25,14,13);g.fillStyle='#596b6b';g.fillRect(xx+48,y+50,24,27)}
+g.strokeStyle='#4be9df';g.lineWidth=3;g.beginPath();g.arc(w/2,h/2,zone,0,7);g.stroke();g.fillStyle='#50f1e21a';g.beginPath();g.arc(w/2,h/2,zone,0,7);g.fill();
+loot.forEach(o=>{g.fillStyle=o.type==='MEDKIT'?'#62ef9d':'#ffc65d';g.fillRect(o.x-6,o.y-6,12,12);g.fillStyle='#101b20';g.font='9px Arial';g.fillText(o.type==='MEDKIT'?'+':'A',o.x-3,o.y+3)});
+bullets=bullets.filter(b=>b.life-->0);bullets.forEach(b=>{b.x+=b.vx;b.y+=b.vy;g.fillStyle='#9ff';g.beginPath();g.arc(b.x,b.y,4,0,7);g.fill();bots.forEach(t=>{if(Math.hypot(t.x-b.x,t.y-b.y)<t.r+5){t.hp-=b.damage;b.life=0}})});
+bots.forEach(b=>{let a=Math.atan2(player.y-b.y,player.x-b.x),dist=Math.hypot(player.x-b.x,player.y-b.y);if(dist>48){b.x+=Math.cos(a)*b.spd;b.y+=Math.sin(a)*b.spd}b.cd--;if(b.cd<=0&&dist<220){b.cd=85;if(Math.random()<.38)hp-=3}g.fillStyle=b.team===0?'#ff9b66':'#e36b5c';g.beginPath();g.arc(b.x,b.y,b.r,0,7);g.fill();g.fillStyle='#fff';g.fillRect(b.x-4,b.y-4,3,3);});
+bots=bots.filter(b=>b.hp>0);
+g.fillStyle='#f4f4ed';g.beginPath();g.arc(player.x,player.y,18,0,7);g.fill();g.fillStyle='#d6b64f';g.fillRect(player.x-11,player.y+10,22,9);g.fillStyle='#1b2426';g.fillRect(player.x-7,player.y-3,4,4);g.fillRect(player.x+4,player.y-3,4,4);
+}
+function loop(){if(!active)return;tick++;let dx=(keys.a||keys.ArrowLeft?-1:0)+(keys.d||keys.ArrowRight?1:0)+joy.x,dy=(keys.w||keys.ArrowUp?-1:0)+(keys.s||keys.ArrowDown?1:0)+joy.y,L=Math.hypot(dx,dy)||1;player.x=Math.max(18,Math.min(w-18,player.x+dx/L*3));player.y=Math.max(18,Math.min(h-18,player.y+dy/L*3));if(tick%500===0)zone=Math.max(65,zone-22);if(Math.hypot(player.x-w/2,player.y-h/2)>zone&&tick%40===0)hp-=4;
+if(tick%guns[weapon].rate===0&&keys[' '])fire();draw();ui();
+if(hp<=0||bots.length===0){active=false;coins+=bots.length===0?350:60;document.getElementById('endtitle').textContent=hp<=0?'MATCH FINISHED':'BOOYAH!';document.getElementById('endtext').textContent='Coins earned: '+(bots.length===0?350:60)+' • Total coins: '+coins;document.getElementById('end').style.display='flex';return}raf=requestAnimationFrame(loop)}
+addEventListener('keydown',e=>{keys[e.key]=true;if(e.key.toLowerCase()==='q')switchGun();if(e.key.toLowerCase()==='e')pickup();if(e.code==='Space')fire()});addEventListener('keyup',e=>keys[e.key]=false);cv.addEventListener('click',fire);
+function pickup(){let i=loot.findIndex(o=>Math.hypot(o.x-player.x,o.y-player.y)<55);if(i>=0){if(loot[i].type==='MEDKIT')hp=Math.min(100,hp+25);else ammo+=15;loot.splice(i,1);ui()}}
+document.getElementById('fire').onclick=fire;document.getElementById('switch').onclick=switchGun;document.getElementById('loot').onclick=pickup;document.getElementById('heal').onclick=()=>{hp=Math.min(100,hp+30);ui()};
+let pad=document.getElementById('pad'),knob=document.getElementById('knob'),drag=false;function padmove(e){let r=pad.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,d=Math.hypot(x,y),m=Math.min(36,d);joy={x:d?x/d*m/36:0,y:d?y/d*m/36:0};knob.style.transform=`translate(${joy.x*36}px,${joy.y*36}px)`}pad.onpointerdown=e=>{drag=true;pad.setPointerCapture(e.pointerId);padmove(e)};pad.onpointermove=e=>{if(drag)padmove(e)};pad.onpointerup=pad.onpointercancel=()=>{drag=false;joy={x:0,y:0};knob.style.transform=''};
+ui();
+</script></body></html>
